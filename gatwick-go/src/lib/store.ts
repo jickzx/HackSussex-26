@@ -90,10 +90,28 @@ function generatePromoCode(): string {
 
 // Redeemed rewards — maps reward ID → promo code
 export function getRedeemedRewards(): Record<string, string> {
-  return getItem<Record<string, string>>(STORAGE_KEYS.REDEEMED, {});
+  const raw = getItem<Record<string, string> | string[]>(STORAGE_KEYS.REDEEMED, {});
+
+  // Migrate old string[] format → Record<string, string>
+  if (Array.isArray(raw)) {
+    const migrated: Record<string, string> = {};
+    for (const id of raw) {
+      migrated[id] = generatePromoCode();
+    }
+    setItem(STORAGE_KEYS.REDEEMED, migrated);
+    return migrated;
+  }
+
+  return raw;
 }
 
 export function redeemReward(rewardId: string, cost: number): string | null {
+  // If already redeemed, return the existing code (idempotent)
+  const existing = getRedeemedRewards();
+  if (rewardId in existing) {
+    return existing[rewardId];
+  }
+
   const success = spendPoints(cost);
   if (!success) return null;
   const redeemed = getRedeemedRewards();
