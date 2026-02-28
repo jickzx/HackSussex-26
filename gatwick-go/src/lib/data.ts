@@ -1,10 +1,13 @@
 // Mock data layer for Gatwick GO!
 
+import { isDevMode } from "./mode";
+
 export interface Airline {
   id: string;
   name: string;
   logo: string; // emoji for now
   color: string;
+  country: string;
 }
 
 export interface PlaneCard {
@@ -36,18 +39,18 @@ export interface FlightInfo {
   gate: string;
 }
 
-// Airlines database
+// Airlines database — all operate services to the UK
 export const airlines: Airline[] = [
-  { id: "ba", name: "British Airways", logo: "🇬🇧", color: "#2E3092" },
-  { id: "ej", name: "easyJet", logo: "🟠", color: "#FF6600" },
-  { id: "ryr", name: "Ryanair", logo: "🟡", color: "#073590" },
-  { id: "vs", name: "Virgin Atlantic", logo: "🔴", color: "#E50000" },
-  { id: "nk", name: "Norwegian", logo: "❄️", color: "#D81939" },
-  { id: "wz", name: "Wizz Air", logo: "💜", color: "#CE0E71" },
-  { id: "tk", name: "Turkish Airlines", logo: "🇹🇷", color: "#E31837" },
-  { id: "ek", name: "Emirates", logo: "✈️", color: "#D71A21" },
-  { id: "u2", name: "easyJet Europe", logo: "🟠", color: "#FF6600" },
-  { id: "lg", name: "Luxair", logo: "🇱🇺", color: "#009DE0" },
+  { id: "ba", name: "British Airways", logo: "🇬🇧", color: "#2E3092", country: "United Kingdom" },
+  { id: "ej", name: "easyJet", logo: "🟠", color: "#FF6600", country: "United Kingdom" },
+  { id: "ryr", name: "Ryanair", logo: "🟡", color: "#073590", country: "Ireland" },
+  { id: "vs", name: "Virgin Atlantic", logo: "🔴", color: "#E50000", country: "United Kingdom" },
+  { id: "nk", name: "Norwegian", logo: "❄️", color: "#D81939", country: "Norway" },
+  { id: "wz", name: "Wizz Air", logo: "💜", color: "#CE0E71", country: "Hungary" },
+  { id: "tk", name: "Turkish Airlines", logo: "🇹🇷", color: "#E31837", country: "Turkey" },
+  { id: "ek", name: "Emirates", logo: "✈️", color: "#D71A21", country: "United Arab Emirates" },
+  { id: "u2", name: "easyJet Europe", logo: "🟠", color: "#FF6600", country: "Austria" },
+  { id: "lg", name: "Luxair", logo: "🇱🇺", color: "#009DE0", country: "Luxembourg" },
 ];
 
 // Plane types
@@ -180,7 +183,7 @@ export const todaysFlights: FlightInfo[] = [
 ];
 
 // Today's shiny (featured card that rotates daily)
-export function getTodaysShiny(): { airline: Airline; planeType: string } {
+export function getTodaysShiny(): { airline: Airline; planeType: string; country: string } {
   const today = new Date();
   const dayOfYear =
     Math.floor(
@@ -188,11 +191,26 @@ export function getTodaysShiny(): { airline: Airline; planeType: string } {
         86400000
     );
   const airlineIdx = dayOfYear % airlines.length;
-  const planeIdx = dayOfYear % planeTypes.length;
+  const planeIdx = (dayOfYear * 3) % planeTypes.length; // offset so airline and plane don't lock-step
+  const airline = airlines[airlineIdx];
   return {
-    airline: airlines[airlineIdx],
+    airline,
     planeType: planeTypes[planeIdx],
+    country: airline.country,
   };
+}
+
+// Filtered data getters for dev/user mode
+export function getAvailableAirlines(): Airline[] {
+  if (isDevMode()) return airlines;
+  // User mode: show 5 airlines
+  return airlines.slice(0, 5);
+}
+
+export function getAvailableRewards(): Reward[] {
+  if (isDevMode()) return rewards;
+  // User mode: show 3 cheapest rewards
+  return rewards.filter((r) => r.pointsCost <= 150);
 }
 
 // Rewards

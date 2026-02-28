@@ -1,6 +1,7 @@
 // localStorage-based state management for Gatwick GO!
 
 import { PlaneCard, POINTS_PER_CAPTURE, MILESTONE_INTERVAL } from "./data";
+import { isDevMode } from "./mode";
 
 const STORAGE_KEYS = {
   COLLECTION: "gatwick-go-collection",
@@ -37,6 +38,7 @@ export function addToCollection(card: PlaneCard): void {
 
 // Points
 export function getPoints(): number {
+  if (isDevMode()) return 999999;
   return getItem<number>(STORAGE_KEYS.POINTS, 0);
 }
 
@@ -49,6 +51,7 @@ export function addPoints(card: PlaneCard): number {
 }
 
 export function spendPoints(amount: number): boolean {
+  if (isDevMode()) return true; // Always succeed in dev mode
   const current = getPoints();
   if (current < amount) return false;
   setItem(STORAGE_KEYS.POINTS, current - amount);
@@ -75,18 +78,34 @@ export function getMilestoneProgress(): number {
   return (points % MILESTONE_INTERVAL) / MILESTONE_INTERVAL;
 }
 
-// Redeemed rewards
-export function getRedeemedRewards(): string[] {
-  return getItem<string[]>(STORAGE_KEYS.REDEEMED, []);
+// Promo code generation
+function generatePromoCode(): string {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let code = "";
+  for (let i = 0; i < 10; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
 }
 
-export function redeemReward(rewardId: string, cost: number): boolean {
+// Redeemed rewards — maps reward ID → promo code
+export function getRedeemedRewards(): Record<string, string> {
+  return getItem<Record<string, string>>(STORAGE_KEYS.REDEEMED, {});
+}
+
+export function redeemReward(rewardId: string, cost: number): string | null {
   const success = spendPoints(cost);
-  if (!success) return false;
+  if (!success) return null;
   const redeemed = getRedeemedRewards();
-  redeemed.push(rewardId);
+  const code = generatePromoCode();
+  redeemed[rewardId] = code;
   setItem(STORAGE_KEYS.REDEEMED, redeemed);
-  return true;
+  return code;
+}
+
+export function getRewardPromoCode(rewardId: string): string | null {
+  const redeemed = getRedeemedRewards();
+  return redeemed[rewardId] ?? null;
 }
 
 // Reset (dev helper)

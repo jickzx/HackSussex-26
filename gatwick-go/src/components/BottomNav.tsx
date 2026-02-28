@@ -76,6 +76,11 @@ const tabs = [
 export default function BottomNav() {
   const pathname = usePathname();
 
+  // Hide nav on full-screen camera page
+  if (pathname === "/camera" || pathname.startsWith("/camera/")) {
+    return null;
+  }
+
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-nav-bg border-t border-gray-200 safe-bottom z-50">
       <div className="flex items-center justify-around h-16">

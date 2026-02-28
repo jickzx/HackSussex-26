@@ -125,7 +125,10 @@ export default function Home() {
               {todaysShiny.airline.name}
             </p>
             <p className="text-white/80 text-sm">{todaysShiny.planeType}</p>
-            <p className="text-white/60 text-xs mt-1">
+            <p className="text-white/70 text-xs mt-1">
+              Arriving from {todaysShiny.country}
+            </p>
+            <p className="text-white/60 text-xs mt-0.5">
               Spot this plane today for bonus points!
             </p>
           </div>

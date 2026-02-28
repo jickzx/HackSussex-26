@@ -124,16 +124,24 @@ export default function CameraPage() {
 
         {/* Camera error fallback */}
         {cameraError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gatwick-dark p-8">
+          <div className="absolute inset-0 flex items-center justify-center bg-gatwick-dark p-8 z-10">
             <div className="text-center">
               <span className="text-5xl block mb-4">📷</span>
               <p className="text-white text-sm mb-4">{cameraError}</p>
-              <button
-                onClick={startCamera}
-                className="bg-gatwick-blue text-white px-6 py-3 rounded-full text-sm font-medium"
-              >
-                Try Again
-              </button>
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={startCamera}
+                  className="bg-gatwick-blue text-white px-6 py-3 rounded-full text-sm font-medium"
+                >
+                  Try Again
+                </button>
+                <button
+                  onClick={() => router.push("/")}
+                  className="bg-white/10 text-white px-6 py-3 rounded-full text-sm font-medium"
+                >
+                  Go Back
+                </button>
+              </div>
             </div>
           </div>
         )}
