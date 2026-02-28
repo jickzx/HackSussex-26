@@ -1,2 +1,12 @@
-# .env
-# token_local.js
+# dependencies
+node_modules/
+gatwick-go/node_modules/
+gatwick-go/.next/
+
+# env files
+.env
+.env.local
+
+# misc
+.DS_Store
+*.tsbuildinfo
