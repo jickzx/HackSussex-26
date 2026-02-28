@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
+import { AuthProvider } from "@/lib/auth";
+import AuthGuard from "@/components/AuthGuard";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,12 +39,16 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} antialiased`}
       >
-        <div className="mx-auto max-w-[430px] min-h-dvh relative bg-background">
-          <main className="pb-24 safe-top">
-            {children}
-          </main>
-          <BottomNav />
-        </div>
+        <AuthProvider>
+          <AuthGuard>
+            <div className="mx-auto max-w-[430px] min-h-dvh relative bg-background">
+              <main className="pb-24 safe-top">
+                {children}
+              </main>
+              <BottomNav />
+            </div>
+          </AuthGuard>
+        </AuthProvider>
       </body>
     </html>
   );

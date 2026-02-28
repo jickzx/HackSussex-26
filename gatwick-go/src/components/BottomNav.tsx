@@ -76,8 +76,13 @@ const tabs = [
 export default function BottomNav() {
   const pathname = usePathname();
 
-  // Hide nav on full-screen camera page
-  if (pathname === "/camera" || pathname.startsWith("/camera/")) {
+  // Hide nav on full-screen camera page and auth pages
+  if (
+    pathname === "/camera" ||
+    pathname.startsWith("/camera/") ||
+    pathname === "/signin" ||
+    pathname.startsWith("/auth/")
+  ) {
     return null;
   }
 

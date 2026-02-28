@@ -12,6 +12,7 @@ import {
   getMilestoneProgress,
   getCollection,
 } from "@/lib/store";
+import { useAuth, AUTH_ON } from "@/lib/auth";
 
 export default function Home() {
   const [points, setPoints] = useState(0);
@@ -19,6 +20,7 @@ export default function Home() {
   const [progress, setProgress] = useState(0);
   const [collectionCount, setCollectionCount] = useState(0);
   const todaysShiny = getTodaysShiny();
+  const { email, signOut } = useAuth();
 
   useEffect(() => {
     setPoints(getPoints());
@@ -29,6 +31,21 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-4">
+      {/* User bar */}
+      {AUTH_ON && email && (
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-xs text-gray-500 truncate max-w-[200px]">
+            {email}
+          </span>
+          <button
+            onClick={signOut}
+            className="text-xs text-gatwick-red font-medium"
+          >
+            Sign out
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">

@@ -2,6 +2,7 @@
 
 import { PlaneCard, POINTS_PER_CAPTURE, MILESTONE_INTERVAL } from "./data";
 import { isDevMode } from "./mode";
+import { supabase } from "./supabaseClient";
 
 const STORAGE_KEYS = {
   COLLECTION: "gatwick-go-collection",
@@ -47,6 +48,7 @@ export function addPoints(card: PlaneCard): number {
   const current = getPoints();
   const newTotal = current + earned;
   setItem(STORAGE_KEYS.POINTS, newTotal);
+  syncPointsToSupabase(newTotal);
   return newTotal;
 }
 
@@ -54,7 +56,9 @@ export function spendPoints(amount: number): boolean {
   if (isDevMode()) return true; // Always succeed in dev mode
   const current = getPoints();
   if (current < amount) return false;
-  setItem(STORAGE_KEYS.POINTS, current - amount);
+  const newTotal = current - amount;
+  setItem(STORAGE_KEYS.POINTS, newTotal);
+  syncPointsToSupabase(newTotal);
   return true;
 }
 
@@ -124,6 +128,19 @@ export function redeemReward(rewardId: string, cost: number): string | null {
 export function getRewardPromoCode(rewardId: string): string | null {
   const redeemed = getRedeemedRewards();
   return redeemed[rewardId] ?? null;
+}
+
+// Sync points to Supabase profiles table
+function syncPointsToSupabase(points: number): void {
+  if (typeof window === "undefined") return;
+  const userId = localStorage.getItem("gatwick-go-user-id");
+  if (!userId) return;
+  // Fire-and-forget update
+  supabase
+    .from("profiles")
+    .update({ points })
+    .eq("id", userId)
+    .then(() => {});
 }
 
 // Reset (dev helper)
