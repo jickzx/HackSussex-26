@@ -66,6 +66,7 @@ export default function CameraPage() {
   const scanIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const planeFileInputRef = useRef<HTMLInputElement>(null);
+  const nativeCameraInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<CameraStep>("ticket");
   const [facingMode, setFacingMode] = useState<"environment" | "user">(
@@ -73,6 +74,7 @@ export default function CameraPage() {
   );
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraErrorType, setCameraErrorType] = useState<"permission" | "notfound" | "generic" | null>(null);
   const [showFlash, setShowFlash] = useState(false);
   const [capturedCard, setCapturedCard] = useState<PlaneCard | null>(null);
   const [pointsEarned, setPointsEarned] = useState(0);
@@ -139,16 +141,41 @@ export default function CameraPage() {
           streamRef.current = null;
         }
         setCameraError(null);
+        setCameraErrorType(null);
         setCameraReady(false);
 
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: mode },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-          },
-          audio: false,
-        });
+        // Try exact facingMode first (ensures actual camera switch on iOS),
+        // then fall back to ideal if device doesn't support exact constraint
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { exact: mode },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+            audio: false,
+          });
+        } catch (constraintErr) {
+          // OverconstrainedError means the exact facingMode isn't available
+          // (e.g. device has only one camera) — fall back to ideal
+          if (
+            constraintErr instanceof DOMException &&
+            constraintErr.name === "OverconstrainedError"
+          ) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: { ideal: mode },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+              },
+              audio: false,
+            });
+          } else {
+            throw constraintErr;
+          }
+        }
+
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -157,9 +184,21 @@ export default function CameraPage() {
         }
       } catch (err) {
         console.error("Camera error:", err);
-        setCameraError(
-          "Unable to access camera. Please grant camera permission and try again."
-        );
+        const domErr = err instanceof DOMException ? err : null;
+        if (domErr?.name === "NotAllowedError") {
+          setCameraErrorType("permission");
+          setCameraError(
+            "Camera permission was denied. On iPhone, tap the \"Aa\" (or ⓘ) button in Safari's address bar, then tap \"Website Settings\" and set Camera to \"Allow\". Or reload this page to be asked again."
+          );
+        } else if (domErr?.name === "NotFoundError") {
+          setCameraErrorType("notfound");
+          setCameraError("No camera found on this device.");
+        } else {
+          setCameraErrorType("generic");
+          setCameraError(
+            "Unable to access camera. Please make sure no other app is using it and try again."
+          );
+        }
       }
     },
     [facingMode]
@@ -428,12 +467,12 @@ export default function CameraPage() {
             }, 800);
           } else {
             setScanStatus(
-              "❌ QR code found but it's not a valid Gatwick GO boarding pass. Use a ticket from the Tickets page."
+              "QR code found but it's not a valid Gatwick GO boarding pass."
             );
           }
         } else {
           setScanStatus(
-            "❌ No QR code found in the image. Try a clearer, well-lit photo of the QR code."
+            "No QR code found in the image. Try a clearer, well-lit photo of the QR code."
           );
         }
       } catch (err) {
@@ -642,11 +681,35 @@ export default function CameraPage() {
           <div className="absolute inset-0 flex items-center justify-center bg-gatwick-dark p-8 z-10">
             <div className="text-center">
               <span className="text-5xl block mb-4">📷</span>
-              <p className="text-white text-sm mb-4">{cameraError}</p>
+              <p className="text-white text-sm mb-4 leading-relaxed">{cameraError}</p>
               <div className="flex flex-col gap-3">
+                {/* Native camera fallback — opens the iOS camera app directly */}
+                <button
+                  onClick={() => {
+                    if (nativeCameraInputRef.current) {
+                      // Set capture attribute based on current facing mode
+                      nativeCameraInputRef.current.setAttribute(
+                        "capture",
+                        facingMode === "user" ? "user" : "environment"
+                      );
+                      nativeCameraInputRef.current.click();
+                    }
+                  }}
+                  className="bg-gatwick-blue text-white px-6 py-3 rounded-full text-sm font-bold"
+                >
+                  📸 Open Camera
+                </button>
+                {cameraErrorType === "permission" && (
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="bg-white/20 text-white px-6 py-3 rounded-full text-sm font-medium"
+                  >
+                    🔄 Reload Page
+                  </button>
+                )}
                 <button
                   onClick={() => startCamera()}
-                  className="bg-gatwick-blue text-white px-6 py-3 rounded-full text-sm font-medium"
+                  className="bg-white/10 text-white px-6 py-3 rounded-full text-sm font-medium"
                 >
                   Try Again
                 </button>
@@ -780,7 +843,7 @@ export default function CameraPage() {
             {step !== "result" && (
               <button
                 onClick={toggleCamera}
-                className="bg-white/20 backdrop-blur-sm w-9 h-9 rounded-full flex items-center justify-center text-white text-lg"
+                className="bg-white/20 backdrop-blur-sm w-10 h-10 rounded-full flex items-center justify-center text-white text-xl active:scale-90 transition-transform"
                 aria-label="Switch camera"
               >
                 🔄
@@ -804,6 +867,25 @@ export default function CameraPage() {
         accept="image/*"
         className="hidden"
         onChange={handlePlaneFileInputChange}
+      />
+      {/* Native camera input — used as fallback when getUserMedia is denied */}
+      <input
+        ref={nativeCameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            if (step === "capture") {
+              handlePlaneImageFile(file);
+            } else {
+              handleImageFile(file);
+            }
+          }
+          e.target.value = "";
+        }}
       />
 
       {/* Bottom controls */}
