@@ -1,6 +1,6 @@
-# Gatwick-GO ✈️
+# Gatwick-GO (Developer Version)
 
-AR-lite plane spotting & boarding pass game for Gatwick Airport.
+plane spotting & boarding pass game for Gatwick Airport. Ayush Gupta's is the customer version, while this is the developer version.
 
 ## Quick Start
 
