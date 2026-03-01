@@ -39,7 +39,7 @@ export interface FlightInfo {
   gate: string;
 }
 
-// Airlines database — all operate services to the UK
+// Airlines database — all operate services to/from Gatwick
 export const airlines: Airline[] = [
   { id: "ba", name: "British Airways", logo: "🇬🇧", color: "#2E3092", country: "United Kingdom" },
   { id: "ej", name: "easyJet", logo: "🟠", color: "#FF6600", country: "United Kingdom" },
@@ -51,20 +51,48 @@ export const airlines: Airline[] = [
   { id: "ek", name: "Emirates", logo: "✈️", color: "#D71A21", country: "United Arab Emirates" },
   { id: "u2", name: "easyJet Europe", logo: "🟠", color: "#FF6600", country: "Austria" },
   { id: "lg", name: "Luxair", logo: "🇱🇺", color: "#009DE0", country: "Luxembourg" },
+  { id: "tui", name: "TUI Airways", logo: "🔵", color: "#0054A6", country: "United Kingdom" },
+  { id: "vlg", name: "Vueling", logo: "🟡", color: "#FFDD00", country: "Spain" },
+  { id: "qr", name: "Qatar Airways", logo: "🇶🇦", color: "#5C0632", country: "Qatar" },
+  { id: "nb", name: "Norse Atlantic Airways", logo: "🇳🇴", color: "#002D62", country: "Norway" },
+  { id: "dl", name: "Delta Air Lines", logo: "🔺", color: "#003366", country: "United States" },
 ];
 
-// Plane types
+// Airline ➜ plane models mapping (every collectible slot)
+export const AIRLINE_MODELS: Record<string, string[]> = {
+  ba:  ["A320-family", "A350", "A380", "B777", "B787", "B747"],
+  ej:  ["A319", "A320", "A320neo", "A321"],
+  ryr: ["B737"],
+  vs:  ["A330", "A350", "B787"],
+  nk:  ["B737", "B787"],
+  wz:  ["A320-family"],
+  tk:  ["A320-family", "A330", "A350", "B737", "B777", "B787"],
+  ek:  ["A380", "B777"],
+  u2:  ["A319", "A320", "A320neo"],
+  lg:  ["Dash 8", "B737"],
+  tui: ["B737", "B757", "B767", "B787", "A320-family"],
+  vlg: ["A320-family"],
+  qr:  ["A350", "B787", "B777", "A320-family"],
+  nb:  ["B787"],
+  dl:  ["A220", "A320-family", "A330", "B737", "B757", "B767", "B777", "B787"],
+};
+
+// Derived: every airline+model slot that can be collected
+export interface PlaneSlot {
+  airlineId: string;
+  planeType: string;
+}
+
+export const ALL_PLANE_SLOTS: PlaneSlot[] = airlines.flatMap((a) =>
+  (AIRLINE_MODELS[a.id] ?? []).map((model) => ({ airlineId: a.id, planeType: model }))
+);
+
+// Legacy flat list kept for backwards compat (home page "today's shiny" etc.)
 export const planeTypes = [
-  "Boeing 737-800",
-  "Airbus A320neo",
-  "Boeing 777-300ER",
-  "Airbus A350-900",
-  "Boeing 787 Dreamliner",
-  "Airbus A321neo",
-  "Embraer E190",
-  "Boeing 747-400",
-  "Airbus A380",
-  "ATR 72-600",
+  "A319", "A320", "A320neo", "A321", "A320-family",
+  "A220", "A330", "A350", "A380",
+  "B737", "B747", "B757", "B767", "B777", "B787",
+  "Dash 8",
 ];
 
 // Rarity weights
@@ -101,10 +129,13 @@ export function generateFlightNumber(airline: Airline): string {
 export function generatePlaneCard(detectedAirline?: Airline, imageUrl?: string): PlaneCard {
   const airline = detectedAirline ?? getRandomAirline();
   const rarity = getRandomRarity();
+  // Pick a model from the airline's specific model list
+  const models = AIRLINE_MODELS[airline.id] ?? planeTypes;
+  const planeType = models[Math.floor(Math.random() * models.length)];
   return {
     id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     airline,
-    planeType: getRandomPlaneType(),
+    planeType,
     flightNumber: generateFlightNumber(airline),
     rarity,
     capturedAt: new Date().toISOString(),
@@ -182,6 +213,11 @@ export function matchAirlineFromText(text: string): Airline | null {
     "turkish": "tk",
     "emirates": "ek",
     "luxair": "lg",
+    "tui": "tui",
+    "vueling": "vlg",
+    "qatar": "qr",
+    "norse": "nb",
+    "delta": "dl",
   };
   for (const [keyword, airlineId] of Object.entries(keywords)) {
     if (normalized.includes(keyword)) {

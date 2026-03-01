@@ -22,6 +22,10 @@ if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelper
 __turbopack_context__.s([
     "AIRLINE_KEYWORDS",
     ()=>AIRLINE_KEYWORDS,
+    "AIRLINE_MODELS",
+    ()=>AIRLINE_MODELS,
+    "ALL_PLANE_SLOTS",
+    ()=>ALL_PLANE_SLOTS,
     "MILESTONE_INTERVAL",
     ()=>MILESTONE_INTERVAL,
     "MOCK_TICKETS",
@@ -136,19 +140,146 @@ const airlines = [
         logo: "🇱🇺",
         color: "#009DE0",
         country: "Luxembourg"
+    },
+    {
+        id: "tui",
+        name: "TUI Airways",
+        logo: "🔵",
+        color: "#0054A6",
+        country: "United Kingdom"
+    },
+    {
+        id: "vlg",
+        name: "Vueling",
+        logo: "🟡",
+        color: "#FFDD00",
+        country: "Spain"
+    },
+    {
+        id: "qr",
+        name: "Qatar Airways",
+        logo: "🇶🇦",
+        color: "#5C0632",
+        country: "Qatar"
+    },
+    {
+        id: "nb",
+        name: "Norse Atlantic Airways",
+        logo: "🇳🇴",
+        color: "#002D62",
+        country: "Norway"
+    },
+    {
+        id: "dl",
+        name: "Delta Air Lines",
+        logo: "🔺",
+        color: "#003366",
+        country: "United States"
     }
 ];
+const AIRLINE_MODELS = {
+    ba: [
+        "A320-family",
+        "A350",
+        "A380",
+        "B777",
+        "B787",
+        "B747"
+    ],
+    ej: [
+        "A319",
+        "A320",
+        "A320neo",
+        "A321"
+    ],
+    ryr: [
+        "B737"
+    ],
+    vs: [
+        "A330",
+        "A350",
+        "B787"
+    ],
+    nk: [
+        "B737",
+        "B787"
+    ],
+    wz: [
+        "A320-family"
+    ],
+    tk: [
+        "A320-family",
+        "A330",
+        "A350",
+        "B737",
+        "B777",
+        "B787"
+    ],
+    ek: [
+        "A380",
+        "B777"
+    ],
+    u2: [
+        "A319",
+        "A320",
+        "A320neo"
+    ],
+    lg: [
+        "Dash 8",
+        "B737"
+    ],
+    tui: [
+        "B737",
+        "B757",
+        "B767",
+        "B787",
+        "A320-family"
+    ],
+    vlg: [
+        "A320-family"
+    ],
+    qr: [
+        "A350",
+        "B787",
+        "B777",
+        "A320-family"
+    ],
+    nb: [
+        "B787"
+    ],
+    dl: [
+        "A220",
+        "A320-family",
+        "A330",
+        "B737",
+        "B757",
+        "B767",
+        "B777",
+        "B787"
+    ]
+};
+const ALL_PLANE_SLOTS = airlines.flatMap(_c = (a)=>(AIRLINE_MODELS[a.id] ?? []).map((model)=>({
+            airlineId: a.id,
+            planeType: model
+        })));
+_c1 = ALL_PLANE_SLOTS;
 const planeTypes = [
-    "Boeing 737-800",
-    "Airbus A320neo",
-    "Boeing 777-300ER",
-    "Airbus A350-900",
-    "Boeing 787 Dreamliner",
-    "Airbus A321neo",
-    "Embraer E190",
-    "Boeing 747-400",
-    "Airbus A380",
-    "ATR 72-600"
+    "A319",
+    "A320",
+    "A320neo",
+    "A321",
+    "A320-family",
+    "A220",
+    "A330",
+    "A350",
+    "A380",
+    "B737",
+    "B747",
+    "B757",
+    "B767",
+    "B777",
+    "B787",
+    "Dash 8"
 ];
 // Rarity weights
 const rarityWeights = [
@@ -188,10 +319,13 @@ function generateFlightNumber(airline) {
 function generatePlaneCard(detectedAirline, imageUrl) {
     const airline = detectedAirline ?? getRandomAirline();
     const rarity = getRandomRarity();
+    // Pick a model from the airline's specific model list
+    const models = AIRLINE_MODELS[airline.id] ?? planeTypes;
+    const planeType = models[Math.floor(Math.random() * models.length)];
     return {
         id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         airline,
-        planeType: getRandomPlaneType(),
+        planeType,
         flightNumber: generateFlightNumber(airline),
         rarity,
         capturedAt: new Date().toISOString(),
@@ -324,7 +458,12 @@ function matchAirlineFromText(text) {
         "wizz": "wz",
         "turkish": "tk",
         "emirates": "ek",
-        "luxair": "lg"
+        "luxair": "lg",
+        "tui": "tui",
+        "vueling": "vlg",
+        "qatar": "qr",
+        "norse": "nb",
+        "delta": "dl"
     };
     for (const [keyword, airlineId] of Object.entries(keywords)){
         if (normalized.includes(keyword)) {
@@ -339,8 +478,8 @@ const POINTS_PER_CAPTURE = {
     shiny: 100
 };
 const MILESTONE_INTERVAL = 100; // every 100 points
-const AIRLINE_KEYWORDS = airlines.map(_c = (a)=>a.name.toLowerCase());
-_c1 = AIRLINE_KEYWORDS;
+const AIRLINE_KEYWORDS = airlines.map(_c2 = (a)=>a.name.toLowerCase());
+_c3 = AIRLINE_KEYWORDS;
 const RARITY_COLORS = {
     common: "#9CA3AF",
     rare: "#3B82F6",
@@ -470,9 +609,11 @@ const rewards = [
         category: "Flight"
     }
 ];
-var _c, _c1;
-__turbopack_context__.k.register(_c, "AIRLINE_KEYWORDS$airlines.map");
-__turbopack_context__.k.register(_c1, "AIRLINE_KEYWORDS");
+var _c, _c1, _c2, _c3;
+__turbopack_context__.k.register(_c, "ALL_PLANE_SLOTS$airlines.flatMap");
+__turbopack_context__.k.register(_c1, "ALL_PLANE_SLOTS");
+__turbopack_context__.k.register(_c2, "AIRLINE_KEYWORDS$airlines.map");
+__turbopack_context__.k.register(_c3, "AIRLINE_KEYWORDS");
 if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
     __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);
 }
