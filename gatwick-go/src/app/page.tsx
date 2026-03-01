@@ -144,6 +144,13 @@ export default function Home() {
           <p className="text-white/60 text-xs mt-0.5">
             Spot this plane today for bonus points!
           </p>
+          <div className="mt-2">
+            <img
+              src={todaysShiny.airline.logo}
+              alt={todaysShiny.airline.name}
+              className="h-5 max-w-[100px] object-contain brightness-0 invert opacity-70"
+            />
+          </div>
         </div>
       </div>
     </div>

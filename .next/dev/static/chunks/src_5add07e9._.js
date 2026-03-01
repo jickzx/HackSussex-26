@@ -158,7 +158,7 @@ const airlines = [
     {
         id: "qr",
         name: "Qatar Airways",
-        logo: "/airlines/qr.webp",
+        logo: "/airlines/qr.png",
         color: "#5C0632",
         country: "Qatar"
     },
@@ -1228,6 +1228,22 @@ function Home() {
                             }, void 0, false, {
                                 fileName: "[project]/src/app/page.tsx",
                                 lineNumber: 144,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "mt-2",
+                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                                    src: todaysShiny.airline.logo,
+                                    alt: todaysShiny.airline.name,
+                                    className: "h-5 max-w-[100px] object-contain brightness-0 invert opacity-70"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/page.tsx",
+                                    lineNumber: 148,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "[project]/src/app/page.tsx",
+                                lineNumber: 147,
                                 columnNumber: 11
                             }, this)
                         ]

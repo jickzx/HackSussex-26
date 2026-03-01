@@ -753,6 +753,10 @@
     max-width: 90px;
   }
 
+  .max-w-\[100px\] {
+    max-width: 100px;
+  }
+
   .max-w-\[200px\] {
     max-width: 200px;
   }

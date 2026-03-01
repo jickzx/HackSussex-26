@@ -53,7 +53,7 @@ export const airlines: Airline[] = [
   { id: "lg", name: "Luxair", logo: "/airlines/lg.png", color: "#009DE0", country: "Luxembourg" },
   { id: "tui", name: "TUI Airways", logo: "/airlines/tui.png", color: "#0054A6", country: "United Kingdom" },
   { id: "vlg", name: "Vueling", logo: "/airlines/vlg.png", color: "#FFDD00", country: "Spain" },
-  { id: "qr", name: "Qatar Airways", logo: "/airlines/qr.webp", color: "#5C0632", country: "Qatar" },
+  { id: "qr", name: "Qatar Airways", logo: "/airlines/qr.png", color: "#5C0632", country: "Qatar" },
   { id: "nb", name: "Norse Atlantic Airways", logo: "/airlines/nb.png", color: "#002D62", country: "Norway" },
   { id: "dl", name: "Delta Air Lines", logo: "/airlines/dl.png", color: "#003366", country: "United States" },
 ];
