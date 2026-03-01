@@ -211,9 +211,22 @@ export default function CameraPage() {
 
       try {
         const jsQR = (await import("jsqr")).default;
-        const code = jsQR(imageData.data, imageData.width, imageData.height, {
-          inversionAttempts: "dontInvert",
-        });
+        // Try multiple preprocessing passes for robust detection
+        const attempts: ImageData[] = [
+          imageData,
+          grayscaleImageData(imageData),
+          binarizeImageData(imageData, 128),
+          binarizeImageData(imageData, 90),
+          binarizeImageData(imageData, 180),
+        ];
+
+        let code = null;
+        for (const attempt of attempts) {
+          code = jsQR(attempt.data, attempt.width, attempt.height, {
+            inversionAttempts: "attemptBoth",
+          });
+          if (code && code.data) break;
+        }
 
         if (code && code.data) {
           const ticket = validateTicket(code.data);
@@ -242,7 +255,7 @@ export default function CameraPage() {
       }
     };
 
-    scanIntervalRef.current = setInterval(scanFrame, 100);
+    scanIntervalRef.current = setInterval(scanFrame, 300);
 
     return () => {
       stopped = true;

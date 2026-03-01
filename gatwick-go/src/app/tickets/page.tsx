@@ -31,10 +31,15 @@ export default function TicketsPage() {
         {MOCK_TICKETS.map((ticket) => (
           <div
             key={ticket.id}
-            className="bg-white rounded-2xl p-4 flex gap-4 items-center"
+            className="bg-white rounded-2xl p-4 flex flex-col items-center gap-3"
           >
-            <QRCodeSVG value={JSON.stringify(ticket)} size={100} level="M" />
-            <div className="flex-1 min-w-0">
+            <QRCodeSVG
+              value={JSON.stringify(ticket)}
+              size={200}
+              level="L"
+              includeMargin={true}
+            />
+            <div className="w-full text-center">
               <p className="text-gray-800 font-bold text-sm">{ticket.passenger}</p>
               <div className="text-gray-500 text-xs space-y-0.5 mt-1">
                 <p>✈️ {ticket.flight} → {ticket.destination}</p>
