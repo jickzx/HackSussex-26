@@ -98,8 +98,8 @@ export function generateFlightNumber(airline: Airline): string {
   return `${prefix}${num}`;
 }
 
-export function generatePlaneCard(): PlaneCard {
-  const airline = getRandomAirline();
+export function generatePlaneCard(detectedAirline?: Airline, imageUrl?: string): PlaneCard {
+  const airline = detectedAirline ?? getRandomAirline();
   const rarity = getRandomRarity();
   return {
     id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -108,7 +108,87 @@ export function generatePlaneCard(): PlaneCard {
     flightNumber: generateFlightNumber(airline),
     rarity,
     capturedAt: new Date().toISOString(),
+    imageUrl,
   };
+}
+
+// Ticket session duration in milliseconds (30 minutes)
+export const TICKET_SESSION_DURATION_MS = 30 * 60 * 1000;
+
+// Mock boarding pass tickets — each QR encodes a JSON string
+export interface BoardingPassTicket {
+  type: "gatwick-go-boarding-pass";
+  id: string;
+  passenger: string;
+  flight: string;
+  gate: string;
+  destination: string;
+  seat: string;
+}
+
+export const MOCK_TICKETS: BoardingPassTicket[] = [
+  { type: "gatwick-go-boarding-pass", id: "GGO-001", passenger: "James Smith", flight: "BA2764", gate: "A12", destination: "Barcelona", seat: "14A" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-002", passenger: "Emily Johnson", flight: "EJ4521", gate: "B7", destination: "Amsterdam", seat: "22C" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-003", passenger: "Oliver Brown", flight: "RYR8832", gate: "C3", destination: "Dublin", seat: "8F" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-004", passenger: "Sophia Williams", flight: "VS0401", gate: "S1", destination: "New York JFK", seat: "3A" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-005", passenger: "Liam Davis", flight: "EK0015", gate: "S5", destination: "Dubai", seat: "19K" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-006", passenger: "Amelia Wilson", flight: "NK1892", gate: "B12", destination: "Oslo", seat: "11B" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-007", passenger: "Noah Taylor", flight: "WZ6614", gate: "C8", destination: "Budapest", seat: "27D" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-008", passenger: "Isla Anderson", flight: "TK1990", gate: "A5", destination: "Istanbul", seat: "6A" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-009", passenger: "George Thomas", flight: "U28430", gate: "B3", destination: "Vienna", seat: "31E" },
+  { type: "gatwick-go-boarding-pass", id: "GGO-010", passenger: "Charlotte Jackson", flight: "LG4752", gate: "A9", destination: "Luxembourg", seat: "5C" },
+];
+
+const VALID_TICKET_IDS = new Set(MOCK_TICKETS.map(t => t.id));
+
+/**
+ * Validate a scanned QR code string.
+ * Returns the parsed ticket if valid, null otherwise.
+ */
+export function validateTicket(code: string): BoardingPassTicket | null {
+  try {
+    const parsed = JSON.parse(code.trim());
+    if (
+      parsed &&
+      parsed.type === "gatwick-go-boarding-pass" &&
+      VALID_TICKET_IDS.has(parsed.id)
+    ) {
+      return parsed as BoardingPassTicket;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Attempt to match OCR text against known airline names
+export function matchAirlineFromText(text: string): Airline | null {
+  const normalized = text.toLowerCase();
+  // Try exact-ish matches first (longer names first to avoid partial matches)
+  const sorted = [...airlines].sort((a, b) => b.name.length - a.name.length);
+  for (const airline of sorted) {
+    if (normalized.includes(airline.name.toLowerCase())) {
+      return airline;
+    }
+  }
+  // Try partial keyword matches
+  const keywords: Record<string, string> = {
+    "british": "ba",
+    "easyjet": "ej",
+    "ryanair": "ryr",
+    "virgin": "vs",
+    "norwegian": "nk",
+    "wizz": "wz",
+    "turkish": "tk",
+    "emirates": "ek",
+    "luxair": "lg",
+  };
+  for (const [keyword, airlineId] of Object.entries(keywords)) {
+    if (normalized.includes(keyword)) {
+      return airlines.find(a => a.id === airlineId) ?? null;
+    }
+  }
+  return null;
 }
 
 // Points config
@@ -119,6 +199,9 @@ export const POINTS_PER_CAPTURE: Record<PlaneCard["rarity"], number> = {
 };
 
 export const MILESTONE_INTERVAL = 100; // every 100 points
+
+// Airline name keywords for additional OCR matching flexibility
+export const AIRLINE_KEYWORDS = airlines.map(a => a.name.toLowerCase());
 
 // Rarity display info
 export const RARITY_COLORS: Record<PlaneCard["rarity"], string> = {

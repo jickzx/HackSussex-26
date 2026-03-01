@@ -1,6 +1,6 @@
 // localStorage-based state management for Gatwick GO!
 
-import { PlaneCard, POINTS_PER_CAPTURE, MILESTONE_INTERVAL } from "./data";
+import { PlaneCard, POINTS_PER_CAPTURE, MILESTONE_INTERVAL, BoardingPassTicket, TICKET_SESSION_DURATION_MS } from "./data";
 import { isDevMode } from "./mode";
 import { supabase } from "./supabaseClient";
 
@@ -9,6 +9,7 @@ const STORAGE_KEYS = {
   POINTS: "gatwick-go-points",
   MILESTONES: "gatwick-go-milestones",
   REDEEMED: "gatwick-go-redeemed",
+  TICKET_SESSION: "gatwick-go-ticket-session",
 } as const;
 
 function getItem<T>(key: string, fallback: T): T {
@@ -141,6 +142,46 @@ function syncPointsToSupabase(points: number): void {
     .update({ points })
     .eq("id", userId)
     .then(() => {});
+}
+
+// ---------- Ticket Session (30-minute timer) ----------
+
+export interface TicketSession {
+  ticket: BoardingPassTicket;
+  scannedAt: number; // epoch ms
+  expiresAt: number; // epoch ms
+}
+
+export function startTicketSession(ticket: BoardingPassTicket): TicketSession {
+  const now = Date.now();
+  const session: TicketSession = {
+    ticket,
+    scannedAt: now,
+    expiresAt: now + TICKET_SESSION_DURATION_MS,
+  };
+  setItem(STORAGE_KEYS.TICKET_SESSION, session);
+  return session;
+}
+
+export function getTicketSession(): TicketSession | null {
+  const session = getItem<TicketSession | null>(STORAGE_KEYS.TICKET_SESSION, null);
+  if (!session) return null;
+  if (Date.now() > session.expiresAt) {
+    clearTicketSession();
+    return null;
+  }
+  return session;
+}
+
+export function getSessionTimeRemaining(): number {
+  const session = getTicketSession();
+  if (!session) return 0;
+  return Math.max(0, session.expiresAt - Date.now());
+}
+
+export function clearTicketSession(): void {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(STORAGE_KEYS.TICKET_SESSION);
 }
 
 // Reset (dev helper)

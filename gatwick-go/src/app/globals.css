@@ -113,3 +113,22 @@ body {
 .animate-in {
   animation: modalIn 0.25s ease-out;
 }
+
+/* Verification step animations */
+@keyframes verifyFadeIn {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes verifyPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.verify-fade-in {
+  animation: verifyFadeIn 0.4s ease-out;
+}
+
+.verify-pulse {
+  animation: verifyPulse 1s ease-in-out infinite;
+}
