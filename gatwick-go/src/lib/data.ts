@@ -41,21 +41,21 @@ export interface FlightInfo {
 
 // Airlines database — all operate services to/from Gatwick
 export const airlines: Airline[] = [
-  { id: "ba", name: "British Airways", logo: "🇬🇧", color: "#2E3092", country: "United Kingdom" },
-  { id: "ej", name: "easyJet", logo: "🟠", color: "#FF6600", country: "United Kingdom" },
-  { id: "ryr", name: "Ryanair", logo: "🟡", color: "#073590", country: "Ireland" },
-  { id: "vs", name: "Virgin Atlantic", logo: "🔴", color: "#E50000", country: "United Kingdom" },
-  { id: "nk", name: "Norwegian", logo: "❄️", color: "#D81939", country: "Norway" },
-  { id: "wz", name: "Wizz Air", logo: "💜", color: "#CE0E71", country: "Hungary" },
-  { id: "tk", name: "Turkish Airlines", logo: "🇹🇷", color: "#E31837", country: "Turkey" },
-  { id: "ek", name: "Emirates", logo: "✈️", color: "#D71A21", country: "United Arab Emirates" },
-  { id: "u2", name: "easyJet Europe", logo: "🟠", color: "#FF6600", country: "Austria" },
-  { id: "lg", name: "Luxair", logo: "🇱🇺", color: "#009DE0", country: "Luxembourg" },
-  { id: "tui", name: "TUI Airways", logo: "🔵", color: "#0054A6", country: "United Kingdom" },
-  { id: "vlg", name: "Vueling", logo: "🟡", color: "#FFDD00", country: "Spain" },
-  { id: "qr", name: "Qatar Airways", logo: "🇶🇦", color: "#5C0632", country: "Qatar" },
-  { id: "nb", name: "Norse Atlantic Airways", logo: "🇳🇴", color: "#002D62", country: "Norway" },
-  { id: "dl", name: "Delta Air Lines", logo: "🔺", color: "#003366", country: "United States" },
+  { id: "ba", name: "British Airways", logo: "/airlines/ba.png", color: "#2E3092", country: "United Kingdom" },
+  { id: "ej", name: "easyJet", logo: "/airlines/ej.jpeg", color: "#FF6600", country: "United Kingdom" },
+  { id: "ryr", name: "Ryanair", logo: "/airlines/ryr.webp", color: "#073590", country: "Ireland" },
+  { id: "vs", name: "Virgin Atlantic", logo: "/airlines/vs.png", color: "#E50000", country: "United Kingdom" },
+  { id: "nk", name: "Norwegian", logo: "/airlines/nk.png", color: "#D81939", country: "Norway" },
+  { id: "wz", name: "Wizz Air", logo: "/airlines/wz.png", color: "#CE0E71", country: "Hungary" },
+  { id: "tk", name: "Turkish Airlines", logo: "/airlines/tk.png", color: "#E31837", country: "Turkey" },
+  { id: "ek", name: "Emirates", logo: "/airlines/ek.png", color: "#D71A21", country: "United Arab Emirates" },
+  { id: "u2", name: "easyJet Europe", logo: "/airlines/u2.jpeg", color: "#FF6600", country: "Austria" },
+  { id: "lg", name: "Luxair", logo: "/airlines/lg.png", color: "#009DE0", country: "Luxembourg" },
+  { id: "tui", name: "TUI Airways", logo: "/airlines/tui.png", color: "#0054A6", country: "United Kingdom" },
+  { id: "vlg", name: "Vueling", logo: "/airlines/vlg.png", color: "#FFDD00", country: "Spain" },
+  { id: "qr", name: "Qatar Airways", logo: "/airlines/qr.webp", color: "#5C0632", country: "Qatar" },
+  { id: "nb", name: "Norse Atlantic Airways", logo: "/airlines/nb.png", color: "#002D62", country: "Norway" },
+  { id: "dl", name: "Delta Air Lines", logo: "/airlines/dl.png", color: "#003366", country: "United States" },
 ];
 
 // Airline ➜ plane models mapping (every collectible slot)

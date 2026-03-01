@@ -129,26 +129,21 @@ export default function Home() {
           <h2 className="text-lg font-bold text-gatwick-dark">
             Today&apos;s Shiny ✨
           </h2>
-          <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium">
+        </div>
+        <div className="shiny-card rounded-xl p-4 relative">
+          <span className="absolute top-3 right-3 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold">
             {RARITY_LABELS.shiny}
           </span>
-        </div>
-        <div className="shiny-card rounded-xl p-4 flex items-center gap-4">
-          <div className="w-16 h-16 bg-white/30 rounded-xl flex items-center justify-center text-3xl backdrop-blur-sm">
-            {todaysShiny.airline.logo}
-          </div>
-          <div>
-            <p className="font-bold text-white text-lg">
-              {todaysShiny.airline.name}
-            </p>
-            <p className="text-white/80 text-sm">{todaysShiny.planeType}</p>
-            <p className="text-white/70 text-xs mt-1">
-              Arriving from {todaysShiny.country}
-            </p>
-            <p className="text-white/60 text-xs mt-0.5">
-              Spot this plane today for bonus points!
-            </p>
-          </div>
+          <p className="font-bold text-white text-lg">
+            {todaysShiny.airline.name}
+          </p>
+          <p className="text-white/80 text-sm">{todaysShiny.planeType}</p>
+          <p className="text-white/70 text-xs mt-1">
+            Arriving from {todaysShiny.country}
+          </p>
+          <p className="text-white/60 text-xs mt-0.5">
+            Spot this plane today for bonus points!
+          </p>
         </div>
       </div>
     </div>

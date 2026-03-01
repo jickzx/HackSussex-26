@@ -196,32 +196,43 @@ export default function CollectionPage() {
 
     return (
       <div
-        className={`rounded-2xl p-3 overflow-hidden relative ${rarityClass}`}
+        className={`rounded-2xl overflow-hidden relative ${rarityClass}`}
         style={{ minHeight: 130 }}
       >
-        {/* Rarity badge */}
-        <span
-          className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
-          style={{ backgroundColor: RARITY_COLORS[card.rarity] }}
-        >
-          {RARITY_LABELS[card.rarity]}
-        </span>
+        {/* Card body */}
+        <div className="p-3 relative flex flex-col h-full">
+          {/* Rarity badge */}
+          <span
+            className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
+            style={{ backgroundColor: RARITY_COLORS[card.rarity] }}
+          >
+            {RARITY_LABELS[card.rarity]}
+          </span>
 
-        {/* Info */}
-        <p className="font-bold text-sm leading-tight text-white mt-6">
-          {card.airline.name}
-        </p>
-        <p className="text-xs mt-0.5 text-white/80">{card.planeType}</p>
-        <div className="flex items-center justify-between mt-2">
-          <span className="text-[10px] font-mono text-white/60">
-            {card.flightNumber}
-          </span>
-          <span className="text-[10px] text-white/60">
-            {new Date(card.capturedAt).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "short",
-            })}
-          </span>
+          {/* Plane model */}
+          <p className="font-bold text-base leading-tight text-white mt-5">
+            {card.planeType}
+          </p>
+          <div className="flex items-center justify-between mt-1">
+            <span className="text-[10px] font-mono text-white/60">
+              {card.flightNumber}
+            </span>
+            <span className="text-[10px] text-white/60">
+              {new Date(card.capturedAt).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+              })}
+            </span>
+          </div>
+
+          {/* Airline logo image */}
+          <div className="mt-2 flex items-center">
+            <img
+              src={card.airline.logo}
+              alt={card.airline.name}
+              className="h-5 max-w-[90px] object-contain brightness-0 invert opacity-70"
+            />
+          </div>
         </div>
       </div>
     );

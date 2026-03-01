@@ -74,105 +74,105 @@ const airlines = [
     {
         id: "ba",
         name: "British Airways",
-        logo: "🇬🇧",
+        logo: "/airlines/ba.png",
         color: "#2E3092",
         country: "United Kingdom"
     },
     {
         id: "ej",
         name: "easyJet",
-        logo: "🟠",
+        logo: "/airlines/ej.jpeg",
         color: "#FF6600",
         country: "United Kingdom"
     },
     {
         id: "ryr",
         name: "Ryanair",
-        logo: "🟡",
+        logo: "/airlines/ryr.webp",
         color: "#073590",
         country: "Ireland"
     },
     {
         id: "vs",
         name: "Virgin Atlantic",
-        logo: "🔴",
+        logo: "/airlines/vs.png",
         color: "#E50000",
         country: "United Kingdom"
     },
     {
         id: "nk",
         name: "Norwegian",
-        logo: "❄️",
+        logo: "/airlines/nk.png",
         color: "#D81939",
         country: "Norway"
     },
     {
         id: "wz",
         name: "Wizz Air",
-        logo: "💜",
+        logo: "/airlines/wz.png",
         color: "#CE0E71",
         country: "Hungary"
     },
     {
         id: "tk",
         name: "Turkish Airlines",
-        logo: "🇹🇷",
+        logo: "/airlines/tk.png",
         color: "#E31837",
         country: "Turkey"
     },
     {
         id: "ek",
         name: "Emirates",
-        logo: "✈️",
+        logo: "/airlines/ek.png",
         color: "#D71A21",
         country: "United Arab Emirates"
     },
     {
         id: "u2",
         name: "easyJet Europe",
-        logo: "🟠",
+        logo: "/airlines/u2.jpeg",
         color: "#FF6600",
         country: "Austria"
     },
     {
         id: "lg",
         name: "Luxair",
-        logo: "🇱🇺",
+        logo: "/airlines/lg.png",
         color: "#009DE0",
         country: "Luxembourg"
     },
     {
         id: "tui",
         name: "TUI Airways",
-        logo: "🔵",
+        logo: "/airlines/tui.png",
         color: "#0054A6",
         country: "United Kingdom"
     },
     {
         id: "vlg",
         name: "Vueling",
-        logo: "🟡",
+        logo: "/airlines/vlg.png",
         color: "#FFDD00",
         country: "Spain"
     },
     {
         id: "qr",
         name: "Qatar Airways",
-        logo: "🇶🇦",
+        logo: "/airlines/qr.webp",
         color: "#5C0632",
         country: "Qatar"
     },
     {
         id: "nb",
         name: "Norse Atlantic Airways",
-        logo: "🇳🇴",
+        logo: "/airlines/nb.png",
         color: "#002D62",
         country: "Norway"
     },
     {
         id: "dl",
         name: "Delta Air Lines",
-        logo: "🔺",
+        logo: "/airlines/dl.png",
         color: "#003366",
         country: "United States"
     }
@@ -1171,87 +1171,69 @@ function Home() {
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "flex items-center justify-between mb-3",
-                        children: [
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
-                                className: "text-lg font-bold text-gatwick-dark",
-                                children: "Today's Shiny ✨"
-                            }, void 0, false, {
-                                fileName: "[project]/src/app/page.tsx",
-                                lineNumber: 129,
-                                columnNumber: 11
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                className: "text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium",
-                                children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$data$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["RARITY_LABELS"].shiny
-                            }, void 0, false, {
-                                fileName: "[project]/src/app/page.tsx",
-                                lineNumber: 132,
-                                columnNumber: 11
-                            }, this)
-                        ]
-                    }, void 0, true, {
+                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
+                            className: "text-lg font-bold text-gatwick-dark",
+                            children: "Today's Shiny ✨"
+                        }, void 0, false, {
+                            fileName: "[project]/src/app/page.tsx",
+                            lineNumber: 129,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
                         fileName: "[project]/src/app/page.tsx",
                         lineNumber: 128,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "shiny-card rounded-xl p-4 flex items-center gap-4",
+                        className: "shiny-card rounded-xl p-4 relative",
                         children: [
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "w-16 h-16 bg-white/30 rounded-xl flex items-center justify-center text-3xl backdrop-blur-sm",
-                                children: todaysShiny.airline.logo
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "absolute top-3 right-3 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold",
+                                children: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$data$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["RARITY_LABELS"].shiny
+                            }, void 0, false, {
+                                fileName: "[project]/src/app/page.tsx",
+                                lineNumber: 134,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "font-bold text-white text-lg",
+                                children: todaysShiny.airline.name
                             }, void 0, false, {
                                 fileName: "[project]/src/app/page.tsx",
                                 lineNumber: 137,
                                 columnNumber: 11
                             }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "text-white/80 text-sm",
+                                children: todaysShiny.planeType
+                            }, void 0, false, {
+                                fileName: "[project]/src/app/page.tsx",
+                                lineNumber: 140,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "text-white/70 text-xs mt-1",
                                 children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "font-bold text-white text-lg",
-                                        children: todaysShiny.airline.name
-                                    }, void 0, false, {
-                                        fileName: "[project]/src/app/page.tsx",
-                                        lineNumber: 141,
-                                        columnNumber: 13
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-white/80 text-sm",
-                                        children: todaysShiny.planeType
-                                    }, void 0, false, {
-                                        fileName: "[project]/src/app/page.tsx",
-                                        lineNumber: 144,
-                                        columnNumber: 13
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-white/70 text-xs mt-1",
-                                        children: [
-                                            "Arriving from ",
-                                            todaysShiny.country
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/src/app/page.tsx",
-                                        lineNumber: 145,
-                                        columnNumber: 13
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-white/60 text-xs mt-0.5",
-                                        children: "Spot this plane today for bonus points!"
-                                    }, void 0, false, {
-                                        fileName: "[project]/src/app/page.tsx",
-                                        lineNumber: 148,
-                                        columnNumber: 13
-                                    }, this)
+                                    "Arriving from ",
+                                    todaysShiny.country
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/page.tsx",
-                                lineNumber: 140,
+                                lineNumber: 141,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "text-white/60 text-xs mt-0.5",
+                                children: "Spot this plane today for bonus points!"
+                            }, void 0, false, {
+                                fileName: "[project]/src/app/page.tsx",
+                                lineNumber: 144,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/page.tsx",
-                        lineNumber: 136,
+                        lineNumber: 133,
                         columnNumber: 9
                     }, this)
                 ]
