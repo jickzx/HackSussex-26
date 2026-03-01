@@ -29,12 +29,43 @@ function formatTimeRemaining(ms: number): string {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
+// --- Image preprocessing helpers for robust QR detection ---
+
+function grayscaleImageData(src: ImageData): ImageData {
+  const pixels = new Uint8ClampedArray(src.data);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = Math.round(
+      pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114
+    );
+    pixels[i] = gray;
+    pixels[i + 1] = gray;
+    pixels[i + 2] = gray;
+  }
+  return new ImageData(pixels, src.width, src.height);
+}
+
+function binarizeImageData(src: ImageData, threshold = 128): ImageData {
+  const pixels = new Uint8ClampedArray(src.data);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = Math.round(
+      pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114
+    );
+    const val = gray > threshold ? 255 : 0;
+    pixels[i] = val;
+    pixels[i + 1] = val;
+    pixels[i + 2] = val;
+  }
+  return new ImageData(pixels, src.width, src.height);
+}
+
 export default function CameraPage() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const planeFileInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<CameraStep>("ticket");
   const [facingMode, setFacingMode] = useState<"environment" | "user">(
@@ -281,6 +312,280 @@ export default function CameraPage() {
     }
   }, [stopCamera]);
 
+  // --------------- Image Import QR Scanning (multi-pass) ---------------
+
+  const handleImageFile = useCallback(async (file: File) => {
+    setScanStatus("Processing image...");
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = async () => {
+      // Use an offscreen canvas so we don't interfere with the camera canvas
+      const offscreen = document.createElement("canvas");
+      offscreen.width = img.naturalWidth;
+      offscreen.height = img.naturalHeight;
+      const ctx = offscreen.getContext("2d", { willReadFrequently: true });
+      if (!ctx) {
+        URL.revokeObjectURL(objectUrl);
+        setScanStatus("❌ Failed to process image.");
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
+      const imageData = ctx.getImageData(0, 0, offscreen.width, offscreen.height);
+      URL.revokeObjectURL(objectUrl);
+
+      try {
+        const jsQR = (await import("jsqr")).default;
+
+        // Pass 1: Raw image with attemptBoth
+        let code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: "attemptBoth",
+        });
+
+        // Pass 2: Grayscale
+        if (!code) {
+          const gray = grayscaleImageData(imageData);
+          code = jsQR(gray.data, gray.width, gray.height, {
+            inversionAttempts: "attemptBoth",
+          });
+        }
+
+        // Pass 3: Binarize with threshold 128
+        if (!code) {
+          const bin = binarizeImageData(imageData, 128);
+          code = jsQR(bin.data, bin.width, bin.height, {
+            inversionAttempts: "attemptBoth",
+          });
+        }
+
+        // Pass 4: Binarize with lower threshold (for dark/low-contrast images)
+        if (!code) {
+          const bin2 = binarizeImageData(imageData, 90);
+          code = jsQR(bin2.data, bin2.width, bin2.height, {
+            inversionAttempts: "attemptBoth",
+          });
+        }
+
+        // Pass 5: Binarize with higher threshold (for washed-out images)
+        if (!code) {
+          const bin3 = binarizeImageData(imageData, 180);
+          code = jsQR(bin3.data, bin3.width, bin3.height, {
+            inversionAttempts: "attemptBoth",
+          });
+        }
+
+        // Pass 6: Try downscaled if image is very large
+        if (!code && (imageData.width > 1000 || imageData.height > 1000)) {
+          const scale = 0.5;
+          const sw = Math.round(imageData.width * scale);
+          const sh = Math.round(imageData.height * scale);
+          offscreen.width = sw;
+          offscreen.height = sh;
+          ctx.drawImage(img, 0, 0, sw, sh);
+          const smallData = ctx.getImageData(0, 0, sw, sh);
+          code = jsQR(smallData.data, smallData.width, smallData.height, {
+            inversionAttempts: "attemptBoth",
+          });
+          // Also try binarized downscale
+          if (!code) {
+            const binSmall = binarizeImageData(smallData, 128);
+            code = jsQR(binSmall.data, binSmall.width, binSmall.height, {
+              inversionAttempts: "attemptBoth",
+            });
+          }
+        }
+
+        if (code && code.data) {
+          console.log("QR decoded data:", code.data);
+          const ticket = validateTicket(code.data);
+          if (ticket) {
+            setScanStatus("✅ Ticket validated!");
+            setScanning(false);
+            if (scanIntervalRef.current) {
+              clearInterval(scanIntervalRef.current);
+              scanIntervalRef.current = null;
+            }
+            startTicketSession(ticket);
+            setActiveTicket(ticket);
+            setTimeout(() => {
+              setStep("capture");
+              setScanStatus("");
+            }, 800);
+          } else {
+            setScanStatus(
+              "❌ QR code found but it's not a valid Gatwick GO boarding pass. Use a ticket from the Tickets page."
+            );
+          }
+        } else {
+          setScanStatus(
+            "❌ No QR code found in the image. Try a clearer, well-lit photo of the QR code."
+          );
+        }
+      } catch (err) {
+        console.error("QR scan error:", err);
+        setScanStatus("❌ Failed to process image. Please try again.");
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setScanStatus("❌ Could not load the image. Try a different file.");
+    };
+
+    img.src = objectUrl;
+  }, []);
+
+  const handleFileInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        handleImageFile(file);
+      }
+      // Reset input so the same file can be re-selected
+      e.target.value = "";
+    },
+    [handleImageFile]
+  );
+
+  // --------------- Plane Image Import (Step 2 OCR) ---------------
+
+  const handlePlaneImageFile = useCallback(
+    async (file: File) => {
+      setDetecting(true);
+      setDetectError(null);
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result as string;
+        setCapturedImageUrl(dataUrl);
+
+        try {
+          const result = await Tesseract.recognize(dataUrl, "eng", {
+            logger: () => {},
+          });
+
+          const extractedText = result.data.text;
+          console.log("OCR extracted text:", extractedText);
+
+          const matchedAirline = matchAirlineFromText(extractedText);
+
+          if (matchedAirline) {
+            const card = generatePlaneCard(matchedAirline, dataUrl);
+            const earned = POINTS_PER_CAPTURE[card.rarity];
+
+            addToCollection(card);
+            addPoints(card);
+
+            setCapturedCard(card);
+            setPointsEarned(earned);
+            setDetecting(false);
+            setStep("result");
+            stopCamera();
+          } else {
+            setDetecting(false);
+            setDetectError(
+              "No airline name detected. Try a clearer image with the airline name visible."
+            );
+          }
+        } catch (err) {
+          console.error("OCR error:", err);
+          setDetecting(false);
+          setDetectError(
+            "Detection failed. Please try again with a clearer image."
+          );
+        }
+      };
+
+      reader.onerror = () => {
+        setDetecting(false);
+        setDetectError("Could not read the image file.");
+      };
+
+      reader.readAsDataURL(file);
+    },
+    [stopCamera]
+  );
+
+  const handlePlaneFileInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        handlePlaneImageFile(file);
+      }
+      e.target.value = "";
+    },
+    [handlePlaneImageFile]
+  );
+
+  // --------------- Paste buttons ---------------
+
+  const handlePasteButton = useCallback(async () => {
+    try {
+      const clipboardItems = await navigator.clipboard.read();
+      for (const item of clipboardItems) {
+        const imageType = item.types.find((t) => t.startsWith("image/"));
+        if (imageType) {
+          const blob = await item.getType(imageType);
+          const file = new File([blob], "pasted-image.png", {
+            type: imageType,
+          });
+          if (step === "capture") {
+            handlePlaneImageFile(file);
+          } else {
+            handleImageFile(file);
+          }
+          return;
+        }
+      }
+      if (step === "capture") {
+        setDetectError("No image found in clipboard. Copy an image first.");
+      } else {
+        setScanStatus("❌ No image found in clipboard. Copy an image first.");
+      }
+    } catch {
+      if (step === "capture") {
+        setDetectError(
+          "Could not read clipboard. Try pasting with Ctrl+V / ⌘V instead."
+        );
+      } else {
+        setScanStatus(
+          "❌ Could not read clipboard. Try pasting with Ctrl+V / ⌘V instead."
+        );
+      }
+    }
+  }, [step, handleImageFile, handlePlaneImageFile]);
+
+  // --------------- Paste Event Listener (both steps) ---------------
+
+  useEffect(() => {
+    if (step !== "ticket" && step !== "capture") return;
+
+    const handlePaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith("image/")) {
+          e.preventDefault();
+          const file = items[i].getAsFile();
+          if (file) {
+            if (step === "capture") {
+              handlePlaneImageFile(file);
+            } else {
+              handleImageFile(file);
+            }
+          }
+          return;
+        }
+      }
+    };
+
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+  }, [step, handleImageFile, handlePlaneImageFile]);
+
   const handleRetake = () => {
     setDetectError(null);
     setCapturedImageUrl(null);
@@ -472,6 +777,22 @@ export default function CameraPage() {
         </div>
       </div>
 
+      {/* Hidden file inputs */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleFileInputChange}
+      />
+      <input
+        ref={planeFileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handlePlaneFileInputChange}
+      />
+
       {/* Bottom controls */}
       {step === "ticket" && (
         <div className="bg-gatwick-dark p-6 safe-bottom">
@@ -507,6 +828,29 @@ export default function CameraPage() {
               </div>
             )}
           </div>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-3">
+            <div className="flex-1 h-px bg-white/10" />
+            <span className="text-white/40 text-xs">or import an image</span>
+            <div className="flex-1 h-px bg-white/10" />
+          </div>
+
+          {/* Import / Paste buttons */}
+          <div className="flex items-center justify-center gap-3">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-white/10 text-white px-4 py-2.5 rounded-full text-sm font-medium active:scale-95 transition-transform"
+            >
+              📁 Import Photo
+            </button>
+            <button
+              onClick={handlePasteButton}
+              className="bg-white/10 text-white px-4 py-2.5 rounded-full text-sm font-medium active:scale-95 transition-transform"
+            >
+              📋 Paste Image
+            </button>
+          </div>
         </div>
       )}
 
@@ -539,6 +883,31 @@ export default function CameraPage() {
               className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50"
             >
               <div className="w-16 h-16 rounded-full bg-gatwick-red" />
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-3">
+            <div className="flex-1 h-px bg-white/10" />
+            <span className="text-white/40 text-xs">or import a plane image</span>
+            <div className="flex-1 h-px bg-white/10" />
+          </div>
+
+          {/* Import / Paste buttons for plane capture */}
+          <div className="flex items-center justify-center gap-3">
+            <button
+              onClick={() => planeFileInputRef.current?.click()}
+              disabled={detecting}
+              className="bg-white/10 text-white px-4 py-2.5 rounded-full text-sm font-medium active:scale-95 transition-transform disabled:opacity-50"
+            >
+              📁 Import Photo
+            </button>
+            <button
+              onClick={handlePasteButton}
+              disabled={detecting}
+              className="bg-white/10 text-white px-4 py-2.5 rounded-full text-sm font-medium active:scale-95 transition-transform disabled:opacity-50"
+            >
+              📋 Paste Image
             </button>
           </div>
         </div>
