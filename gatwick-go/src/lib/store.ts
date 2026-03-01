@@ -1,7 +1,6 @@
 // localStorage-based state management for Gatwick GO!
 
 import { PlaneCard, POINTS_PER_CAPTURE, MILESTONE_INTERVAL, BoardingPassTicket, TICKET_SESSION_DURATION_MS } from "./data";
-import { isDevMode } from "./mode";
 import { supabase } from "./supabaseClient";
 
 const STORAGE_KEYS = {
@@ -40,8 +39,13 @@ export function addToCollection(card: PlaneCard): void {
 
 // Points
 export function getPoints(): number {
-  if (isDevMode()) return 999999;
-  return getItem<number>(STORAGE_KEYS.POINTS, 0);
+  const stored = getItem<number>(STORAGE_KEYS.POINTS, 850);
+  // Migrate old dev-mode value
+  if (stored === 999999) {
+    setItem(STORAGE_KEYS.POINTS, 850);
+    return 850;
+  }
+  return stored;
 }
 
 export function addPoints(card: PlaneCard): number {
@@ -54,7 +58,6 @@ export function addPoints(card: PlaneCard): number {
 }
 
 export function spendPoints(amount: number): boolean {
-  if (isDevMode()) return true; // Always succeed in dev mode
   const current = getPoints();
   if (current < amount) return false;
   const newTotal = current - amount;

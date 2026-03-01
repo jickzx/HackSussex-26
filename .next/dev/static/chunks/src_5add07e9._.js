@@ -659,9 +659,7 @@ __turbopack_context__.s([
 ]);
 // localStorage-based state management for Gatwick GO!
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$data$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/lib/data.ts [app-client] (ecmascript)");
-var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$mode$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/lib/mode.ts [app-client] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$supabaseClient$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/lib/supabaseClient.ts [app-client] (ecmascript)");
-;
 ;
 ;
 const STORAGE_KEYS = {
@@ -695,8 +693,13 @@ function addToCollection(card) {
     setItem(STORAGE_KEYS.COLLECTION, collection);
 }
 function getPoints() {
-    if ((0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$mode$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["isDevMode"])()) return 999999;
-    return getItem(STORAGE_KEYS.POINTS, 0);
+    const stored = getItem(STORAGE_KEYS.POINTS, 850);
+    // Migrate old dev-mode value
+    if (stored === 999999) {
+        setItem(STORAGE_KEYS.POINTS, 850);
+        return 850;
+    }
+    return stored;
 }
 function addPoints(card) {
     const earned = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$data$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["POINTS_PER_CAPTURE"][card.rarity];
@@ -707,7 +710,6 @@ function addPoints(card) {
     return newTotal;
 }
 function spendPoints(amount) {
-    if ((0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$mode$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["isDevMode"])()) return true; // Always succeed in dev mode
     const current = getPoints();
     if (current < amount) return false;
     const newTotal = current - amount;
